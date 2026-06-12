@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/YOUR_GITHUB_USERNAME/self-service-kubernetes-platform.git
+    repoURL: https://github.com/prasad5493/self-service-kubernetes-platform.git
     targetRevision: main
     path: examples/catalog-api/overlays/dev
   destination:
