@@ -1,0 +1,7 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: SERVICE_NAME
+  namespace: SERVICE_NAME-ENVIRONMENT
+spec:
+  replicas: 3

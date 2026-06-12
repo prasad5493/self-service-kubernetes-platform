@@ -1,0 +1,27 @@
+name: Validate Kubernetes Manifests
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install kubeconform
+        run: |
+          curl -L -o kubeconform.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          tar -xzf kubeconform.tar.gz
+          sudo mv kubeconform /usr/local/bin/kubeconform
+
+      - name: Render example with kubectl kustomize
+        run: |
+          kubectl kustomize examples/catalog-api/overlays/dev > rendered.yaml
+
+      - name: Validate rendered manifests
+        run: |
+          kubeconform -summary -ignore-missing-schemas rendered.yaml

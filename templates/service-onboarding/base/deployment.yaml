@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: SERVICE_NAME
+  namespace: SERVICE_NAME-ENVIRONMENT
+  labels:
+    app.kubernetes.io/name: SERVICE_NAME
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: SERVICE_NAME
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: SERVICE_NAME
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8080"
+    spec:
+      serviceAccountName: SERVICE_NAME-sa
+      containers:
+        - name: SERVICE_NAME
+          image: ghcr.io/example/SERVICE_NAME:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - secretRef:
+                name: SERVICE_NAME-runtime-secrets
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

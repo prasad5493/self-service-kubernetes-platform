@@ -1,0 +1,5 @@
+.DS_Store
+*.bak
+.env
+*.log
+rendered.yaml
